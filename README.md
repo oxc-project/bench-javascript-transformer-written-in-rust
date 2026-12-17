@@ -10,15 +10,6 @@ The numbers indicate that Oxc is at least 3 times faster than Swc.
 
 ## Results
 
-### Codspeed
-
-[![CodSpeed Badge][codspeed-badge]][codspeed-url]
-
-[codspeed-badge]: https://img.shields.io/endpoint?url=https://codspeed.io/badge.json
-[codspeed-url]: https://codspeed.io/oxc-project/bench-javascript-transformer-written-in-rust/benchmarks
-
-Codspeed measures performance by cpu instructions.
-
 ### Target lowering to es2015
 
 ### cal.com.tsx

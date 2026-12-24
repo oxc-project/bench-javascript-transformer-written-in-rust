@@ -5,6 +5,10 @@ edition = "2024"
 license = "MIT"
 publish = false
 
+[features]
+# Benchmarks with the system allocator instead of mimalloc, so Seabed's memory tool sees every allocation.
+system-allocator = []
+
 [[bench]]
 name = "transformer"
 harness = false

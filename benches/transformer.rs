@@ -3,6 +3,7 @@ use std::path::Path;
 use criterion::{measurement::WallTime, *};
 use rayon::prelude::*;
 
+#[cfg(not(feature = "system-allocator"))]
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 

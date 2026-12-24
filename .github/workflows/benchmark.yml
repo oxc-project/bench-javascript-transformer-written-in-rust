@@ -40,10 +40,28 @@ jobs:
           { echo 'benches<<EOF'; echo "$benches"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
 
       - name: Measure with Seabed
-        uses: oxc-project/seabed/actions/criterion@e5cf7b2bdb10e717f4cffdea0cbfbd07fd138fa8
+        uses: oxc-project/seabed/actions/criterion@0fb5488d51688cfe1090c1d382d333301a053edc
         with:
           benchmarks: ${{ steps.build.outputs.benches }}
           # Their routines run on rayon's threads: inscount counts only the thread that runs the routine,
           # and rayon's interleaving makes Valgrind's estimates differ from run to run.
           exclude: /parallel$
-          tools: inscount valgrind
+          tools: inscount valgrind size
+
+      - name: Build benchmarks with the system allocator
+        id: build-system-allocator
+        shell: bash
+        run: |
+          # Seabed's memory tool sees only malloc, not the mimalloc the benchmarks use otherwise.
+          benches=$(cargo build --release --benches --features criterion2/callgrind,system-allocator --message-format=json \
+            | jq -r 'select(.reason == "compiler-artifact" and .target.kind == ["bench"]) | .executable')
+          [[ -n $benches ]]
+          { echo 'benches<<EOF'; echo "$benches"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
+
+      - name: Measure memory with Seabed
+        uses: oxc-project/seabed/actions/criterion@0fb5488d51688cfe1090c1d382d333301a053edc
+        with:
+          benchmarks: ${{ steps.build-system-allocator.outputs.benches }}
+          # Peak memory across rayon's threads depends on how they interleave.
+          exclude: /parallel$
+          tools: memory
